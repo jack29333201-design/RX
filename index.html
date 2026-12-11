@@ -395,6 +395,9 @@
   .block.is-gen .v-foot { padding: 8px 10px; }
   .g-note2 { display: none; }
   /* 藥品建議清單：像表格一樣對齊 */
+  #wSugg { max-height: min(50vh, calc(var(--vvh, 100vh) - 260px)); min-height: 120px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; padding-right: 2px; }
+  #wSugg:empty { min-height: 0; }
   .sugg .sg-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 44px; gap: 10px; align-items: center; }
   .sg-n { font-weight: 700; color: var(--drug); word-break: break-word; }
   .sg-v, .sg-u { font-size: 15px; font-weight: 600; color: var(--muted); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -629,7 +632,7 @@
 <script>
 // API_URL 放在 config.js（這樣更新 index.html 時就不用重填）
 
-const APP_VERSION = '2026-10-30.15'; // 每次更新 index.html 會改這個
+const APP_VERSION = '2026-12-11.1'; // 每次更新 index.html 會改這個
 const PROGRESS = ['已訂貨', '已調貨', '缺藥', '其他'];
 const SLIP = ['已key', '缺貨單'];
 const slipName = s => ({ '貨單已key': '已key', '缺貨單需要電子檔': '缺貨單' }[s] || s || ''); // 舊資料換成新名稱
@@ -1298,7 +1301,7 @@ function drawWiz() {
     const inp = $('wDrug');
     const draw = () => {
       const q = inp.value.trim().toLowerCase();
-      const list = S.drugs.filter(d => (!fixedV() || (d.vendor || '') === (W.fixedVendor || '')) && (!q || d.name.toLowerCase().includes(q))).slice(0, fixedV() ? 30 : 8);
+      const list = S.drugs.filter(d => (!fixedV() || (d.vendor || '') === (W.fixedVendor || '')) && (!q || d.name.toLowerCase().includes(q))).sort((a, b) => !q ? 0 : (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q))).slice(0, 300); // 全部列出，開頭符合的排前面
       $('wSugg').innerHTML = list.map(d => `<button class="sg-row" data-name="${esc(d.name)}"><span class="sg-n">${esc(d.name)}</span><span class="sg-v">${esc(d.vendor || '—')}</span><span class="sg-u">${esc(d.unit || '')}</span></button>`).join('')
         + (q && !findDrug(inp.value.trim()) ? `<button data-name="${esc(inp.value.trim())}">＋ 新增「${esc(inp.value.trim())}」</button>` : '');
     };
